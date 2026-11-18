@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, Menu, LogOut, User } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useT } from "@/i18n/client";
 
 interface TopbarUser {
@@ -11,7 +12,15 @@ interface TopbarUser {
   email?: string;
 }
 
-export function Topbar({ onMenuClick, user }: { onMenuClick: () => void; user?: TopbarUser }) {
+export function Topbar({
+  onMenuClick,
+  user,
+  theme,
+}: {
+  onMenuClick: () => void;
+  user?: TopbarUser;
+  theme: "dark" | "light";
+}) {
   const router = useRouter();
   const { t } = useT();
   const displayName = user?.fullName || user?.email || "Admin";
@@ -39,6 +48,7 @@ export function Topbar({ onMenuClick, user }: { onMenuClick: () => void; user?: 
 
       <div className="flex items-center gap-3">
         <LanguageSwitcher />
+        <ThemeToggle theme={theme} />
         <button
           className="p-2 rounded-md hover:bg-surface-hover text-muted"
           aria-label={t("topbar.notifications")}

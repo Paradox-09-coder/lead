@@ -203,6 +203,8 @@ export const uz = {
     connections: "Ulanishlar",
     apiKeys: "API Kalitlar",
     settings: "Sozlamalar",
+    admin: "Mijozlar",
+    adminGroup: "ADMINISTRATSIYA",
   },
 
   topbar: {
@@ -829,6 +831,26 @@ export const uz = {
     colCustomer: "Mijoz",
     colSumma: "Summa",
     colStatus: "Holat",
+  },
+
+  admin: {
+    title: "Mijozlar",
+    subtitle: "Tizimdagi barcha ro'yxatdan o'tgan mijozlar",
+    colClient: "Mijoz",
+    colEmail: "Email",
+    colRole: "Rol",
+    colLeads: "Lidlar",
+    colConnections: "Ulanishlar",
+    colJoined: "Ro'yxatdan o'tgan",
+    backToList: "Mijozlar ro'yxatiga qaytish",
+    noLeadsYet: "Hali lid yo'q",
+    detailSubtitle: "Mijozning lidlari va ulanishlari",
+    statLeads: "Jami lidlar",
+    statConnections: "Ulanishlar",
+    statSuccess: "Muvaffaqiyatli",
+    statFailed: "Xatolik",
+    roleAdmin: "Admin",
+    roleUser: "Mijoz",
   },
 };
 

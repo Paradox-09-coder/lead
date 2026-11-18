@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { cookies } from "next/headers";
 import "./globals.css";
 import { LocaleProvider } from "@/i18n/client";
 import { UpdateBanner } from "@/components/UpdateBanner";
 import { getLocale } from "@/i18n/server";
+import { THEME_COOKIE, DEFAULT_THEME, isTheme } from "@/lib/theme";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -35,8 +37,15 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
+  const cookieStore = await cookies();
+  const themeValue = cookieStore.get(THEME_COOKIE)?.value;
+  const theme = isTheme(themeValue) ? themeValue : DEFAULT_THEME;
   return (
-    <html lang={locale} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html
+      lang={locale}
+      data-theme={theme}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
       <body className="min-h-full flex flex-col">
         <LocaleProvider locale={locale}>
           <UpdateBanner />

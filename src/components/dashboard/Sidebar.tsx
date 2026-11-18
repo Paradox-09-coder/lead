@@ -12,6 +12,7 @@ import {
   Link2,
   KeyRound,
   Settings,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
@@ -57,9 +58,15 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-export function Sidebar({ className = "" }: { className?: string }) {
+const ADMIN_NAV_GROUP: NavGroup = {
+  titleKey: "sidebar.adminGroup",
+  items: [{ href: "/dashboard/admin", key: "sidebar.admin", icon: Users }],
+};
+
+export function Sidebar({ className = "", isAdmin = false }: { className?: string; isAdmin?: boolean }) {
   const pathname = usePathname();
   const { t } = useT();
+  const groups = isAdmin ? [...NAV_GROUPS, ADMIN_NAV_GROUP] : NAV_GROUPS;
 
   return (
     <aside className={`w-64 shrink-0 border-r border-border bg-surface/50 flex flex-col ${className}`}>
@@ -71,7 +78,7 @@ export function Sidebar({ className = "" }: { className?: string }) {
       </div>
 
       <nav className="flex-1 px-3 space-y-6 overflow-y-auto">
-        {NAV_GROUPS.map((group) => (
+        {groups.map((group) => (
           <div key={group.titleKey}>
             <p className="px-2 mb-1.5 text-[11px] font-medium tracking-wider text-muted">{t(group.titleKey)}</p>
             <div className="space-y-0.5">

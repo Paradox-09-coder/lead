@@ -15,6 +15,21 @@
   --warning: #f59e0b;
 }
 
+[data-theme="light"] {
+  --background: #f5f6fa;
+  --surface: #ffffff;
+  --surface-hover: #eef0f6;
+  --border: rgba(16, 21, 31, 0.08);
+  --foreground: #10131a;
+  --muted: #6b7280;
+  --primary: #6366f1;
+  --primary-hover: #4f46e5;
+  --accent: #7c3aed;
+  --success: #0f9d6e;
+  --danger: #dc2626;
+  --warning: #d97706;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);

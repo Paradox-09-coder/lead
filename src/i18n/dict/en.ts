@@ -203,6 +203,8 @@ export const en: Dict = {
     connections: "Connections",
     apiKeys: "API keys",
     settings: "Settings",
+    admin: "Clients",
+    adminGroup: "ADMINISTRATION",
   },
 
   topbar: {
@@ -829,5 +831,25 @@ export const en: Dict = {
     colCustomer: "Customer",
     colSumma: "Amount",
     colStatus: "Status",
+  },
+
+  admin: {
+    title: "Clients",
+    subtitle: "All registered clients in the system",
+    colClient: "Client",
+    colEmail: "Email",
+    colRole: "Role",
+    colLeads: "Leads",
+    colConnections: "Connections",
+    colJoined: "Joined",
+    backToList: "Back to client list",
+    noLeadsYet: "No leads yet",
+    detailSubtitle: "Client's leads and connections",
+    statLeads: "Total leads",
+    statConnections: "Connections",
+    statSuccess: "Successful",
+    statFailed: "Failed",
+    roleAdmin: "Admin",
+    roleUser: "Client",
   },
 };

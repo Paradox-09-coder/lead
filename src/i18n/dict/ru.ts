@@ -203,6 +203,8 @@ export const ru: Dict = {
     connections: "Подключения",
     apiKeys: "API-ключи",
     settings: "Настройки",
+    admin: "Клиенты",
+    adminGroup: "АДМИНИСТРИРОВАНИЕ",
   },
 
   topbar: {
@@ -829,5 +831,25 @@ export const ru: Dict = {
     colCustomer: "Клиент",
     colSumma: "Сумма",
     colStatus: "Статус",
+  },
+
+  admin: {
+    title: "Клиенты",
+    subtitle: "Все зарегистрированные клиенты системы",
+    colClient: "Клиент",
+    colEmail: "Email",
+    colRole: "Роль",
+    colLeads: "Лиды",
+    colConnections: "Подключения",
+    colJoined: "Дата регистрации",
+    backToList: "Назад к списку клиентов",
+    noLeadsYet: "Пока нет лидов",
+    detailSubtitle: "Лиды и подключения клиента",
+    statLeads: "Всего лидов",
+    statConnections: "Подключения",
+    statSuccess: "Успешно",
+    statFailed: "Ошибка",
+    roleAdmin: "Админ",
+    roleUser: "Клиент",
   },
 };
