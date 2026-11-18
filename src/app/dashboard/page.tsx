@@ -1,11 +1,10 @@
 import { Calendar, CalendarDays, CalendarRange } from "lucide-react";
-import { redirect } from "next/navigation";
 import { ChecklistCard } from "@/components/dashboard/ChecklistCard";
 import { StatTile } from "@/components/dashboard/StatTile";
 import { ActivityFeed } from "@/components/dashboard/ActivityFeed";
 import type { ActivityItem } from "@/lib/mock-data";
 import { getT } from "@/i18n/server";
-import { getSessionUserId, isAdminSession } from "@/lib/server-session";
+import { getSessionUserId } from "@/lib/server-session";
 import { getCurrentPlan, getMonthlyLeadCount } from "@/lib/plans";
 import { getHomeStats, type HomeStats } from "@/lib/dashboard-stats";
 import { leadSourceKey } from "@/lib/public-lead";
@@ -22,8 +21,6 @@ const EMPTY_STATS: HomeStats = {
 };
 
 export default async function DashboardHomePage() {
-  if (await isAdminSession()) redirect("/dashboard/admin");
-
   const { t, locale } = await getT();
 
   const userId = await getSessionUserId();
