@@ -112,14 +112,13 @@ export const PRICING_TIERS: PricingTier[] = [
 ];
 
 export const CAROUSEL_LOGOS = [
-  { name: "Facebook Lead Ads", initials: "f", color: "#1877F2" },
-  { name: "Bitrix24", initials: "B24", color: "#22C7A9" },
-  { name: "amoCRM", initials: "amo", color: "#A970FF" },
-  { name: "Kommo", initials: "K", color: "#6D5BD0" },
-  { name: "Facebook Conversion API", initials: "CAPI", color: "#3B82F6" },
-  { name: "Telegram Mini App", initials: "T", color: "#26A5E4" },
-  { name: "REST API", initials: "API", color: "#14B8A6" },
-];
+  { name: "Facebook Lead Ads", brand: "facebook" },
+  { name: "Bitrix24", brand: "bitrix24" },
+  { name: "amoCRM", brand: "amocrm" },
+  { name: "Facebook Conversion API", brand: "meta" },
+  { name: "Telegram Mini App", brand: "telegram" },
+  { name: "REST API", brand: "api" },
+] as const;
 
 export interface StatTile {
   label: string;

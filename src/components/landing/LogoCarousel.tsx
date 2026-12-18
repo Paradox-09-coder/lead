@@ -1,5 +1,6 @@
 import { CAROUSEL_LOGOS } from "@/lib/mock-data";
 import { getT } from "@/i18n/server";
+import { BrandLogo } from "@/components/landing/BrandLogo";
 
 export async function LogoCarousel() {
   const { t } = await getT();
@@ -14,12 +15,7 @@ export async function LogoCarousel() {
       <div className="flex w-max animate-marquee">
         {track.map((logo, index) => (
           <div key={`${logo.name}-${index}`} className="flex items-center gap-2 px-8 shrink-0">
-            <span
-              className="flex size-8 items-center justify-center rounded-md text-xs font-bold text-white"
-              style={{ backgroundColor: logo.color }}
-            >
-              {logo.initials}
-            </span>
+            <BrandLogo brand={logo.brand} />
             <span className="text-sm text-muted whitespace-nowrap">{logo.name}</span>
           </div>
         ))}
