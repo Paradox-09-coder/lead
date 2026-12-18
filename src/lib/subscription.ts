@@ -1,8 +1,8 @@
-// Subscription tariffs. Base price: $35 per 3 months; the yearly plan gets a
+// Subscription tariffs. Base price: $35 per month; the yearly plan gets a
 // 10% discount. Payment is arranged manually in Telegram, then an admin
 // activates the chosen term from the "Mijozlar" page.
 export const PAYMENT_TELEGRAM_USERNAME = "Jahongir_data365";
-export const BASE_PRICE_3_MONTHS_USD = 35;
+export const PRICE_PER_MONTH_USD = 35;
 export const YEARLY_DISCOUNT_PERCENT = 10;
 
 export const SUBSCRIPTION_MONTHS = [3, 6, 12] as const;
@@ -13,7 +13,7 @@ export function isSubscriptionMonths(value: unknown): value is SubscriptionMonth
 }
 
 export function getSubscriptionPricing(months: SubscriptionMonths) {
-  const perMonth = BASE_PRICE_3_MONTHS_USD / 3;
+  const perMonth = PRICE_PER_MONTH_USD;
   const full = Math.round(perMonth * months * 100) / 100;
   const discountPercent = months === 12 ? YEARLY_DISCOUNT_PERCENT : 0;
   const total = Math.round(full * (1 - discountPercent / 100) * 100) / 100;
