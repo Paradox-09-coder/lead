@@ -89,6 +89,7 @@ export default async function AdminClientsPage() {
                     userId={client.id}
                     isActive={isSubscriptionActive(client.subscriptionEndsAt)}
                     labels={{
+                      m1: t("admin.months1"),
                       m3: t("admin.months3"),
                       m6: t("admin.months6"),
                       m12: t("admin.months12"),

@@ -38,7 +38,7 @@ export default async function PricingPage() {
           : t("subscription.inactive")}
       </p>
 
-      <div className="mt-6 grid sm:grid-cols-2 xl:grid-cols-3 gap-4 max-w-5xl">
+      <div className="mt-6 grid sm:grid-cols-2 xl:grid-cols-4 gap-4 max-w-6xl">
         {SUBSCRIPTION_MONTHS.map((months) => {
           const price = getSubscriptionPricing(months);
           const popular = months === 12;

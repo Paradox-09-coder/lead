@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 
 interface Props {
   userId: string;
-  labels: { m3: string; m6: string; m12: string; activate: string; deactivate: string; confirmOff: string };
+  labels: { m1: string; m3: string; m6: string; m12: string; activate: string; deactivate: string; confirmOff: string };
   isActive: boolean;
 }
 
 export function SubscriptionControl({ userId, labels, isActive }: Props) {
   const router = useRouter();
-  const [months, setMonths] = useState(3);
+  const [months, setMonths] = useState(1);
   const [pending, setPending] = useState(false);
 
   async function send(value: number) {
@@ -43,6 +43,7 @@ export function SubscriptionControl({ userId, labels, isActive }: Props) {
         onChange={(e) => setMonths(Number(e.target.value))}
         className="rounded-md border border-border bg-surface px-2 py-1.5 text-xs"
       >
+        <option value={1}>{labels.m1}</option>
         <option value={3}>{labels.m3}</option>
         <option value={6}>{labels.m6}</option>
         <option value={12}>{labels.m12}</option>

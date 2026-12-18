@@ -2,6 +2,7 @@ import { Connection, type ConnectionDocument } from "@/models/Connection";
 import { Integration, type IntegrationDocument } from "@/models/Integration";
 import { Lead } from "@/models/Lead";
 import { User } from "@/models/User";
+import { canDeliverLeads } from "@/lib/subscription";
 import { FACEBOOK_GRAPH_VERSION } from "@/lib/facebook-oauth";
 import {
   deliverLeadToCrm,
@@ -157,6 +158,10 @@ export async function unsubscribePageFromLeadgen(pageId: string, pageAccessToken
 // longer than a delivery can take, or "failed" fewer than MAX_AUTO_RETRIES times. The duplicate check is on, as it is
 // for imports, because a failed push may have reached the CRM before the connection broke.
 async function redeliverUndelivered(integration: IntegrationDocument): Promise<number> {
+  // While the subscription is expired every attempt is refused; waiting keeps the retries for after it is renewed.
+  const owner = await User.findById(integration.user).select("role subscriptionEndsAt").lean();
+  if (owner && !canDeliverLeads(owner)) return 0;
+
   const stuck = await Lead.find({
     integration: integration._id,
     source: "facebook",

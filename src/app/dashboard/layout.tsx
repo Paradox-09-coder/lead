@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { SubscriptionBanner } from "@/components/dashboard/SubscriptionBanner";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/session";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -11,6 +12,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <DashboardShell
       user={{ fullName: session?.fullName, email: session?.email }}
       isAdmin={session?.role === "admin"}
+      banner={session?.userId ? <SubscriptionBanner userId={session.userId} /> : null}
     >
       {children}
     </DashboardShell>

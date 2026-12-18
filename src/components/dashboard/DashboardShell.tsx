@@ -21,10 +21,12 @@ export function DashboardShell({
   children,
   user,
   isAdmin = false,
+  banner,
 }: {
   children: ReactNode;
   user?: DashboardUser;
   isAdmin?: boolean;
+  banner?: ReactNode;
 }) {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
@@ -59,6 +61,7 @@ export function DashboardShell({
         <div className="lg:ps-[280px]">
           <Topbar onMenuClick={() => setIsMobileNavOpen(true)} user={user} />
           <main className="mx-auto w-full max-w-[1440px] px-4 pt-5 pb-16 sm:px-6 lg:px-8">
+            {banner}
             <div className="page-in">{children}</div>
           </main>
         </div>

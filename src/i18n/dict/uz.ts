@@ -878,6 +878,7 @@ export const uz = {
     subActive: "Faol",
     subExpired: "Muddati tugagan",
     subNone: "Yoqilmagan",
+    months1: "1 oy",
     months3: "3 oy",
     months6: "6 oy",
     months12: "1 yil",
@@ -890,6 +891,7 @@ export const uz = {
     title: "Tariflar",
     activeUntil: "Obuna faol: {date} gacha",
     inactive: "Obuna yoqilmagan. Tarifni tanlab, to'lov uchun Telegram orqali bog'laning.",
+    plan1: "1 oylik",
     plan3: "3 oylik",
     plan6: "6 oylik",
     plan12: "1 yillik",
@@ -900,6 +902,10 @@ export const uz = {
     pay: "To'lov qilish",
     telegramMessage: "Salom! LeadSync uchun {months} oylik obunani ({price}) to'lamoqchiman. Email: {email}",
     note: "«To'lov qilish» tugmasi Telegramda to'lov bo'yicha menejer bilan chatni ochadi. To'lovdan so'ng obunangiz qo'lda yoqiladi.",
+    expiresSoon: "Obunangiz {date} kuni tugaydi ({days} kun qoldi). Muddat tugagach lidlar CRM'ga yuborilmaydi.",
+    expired: "Obuna muddati tugagan. Yangi lidlar CRM'ga yuborilmayapti.",
+    renew: "Obunani uzaytirish",
+    blockedLead: "Obuna muddati tugagan: lid CRM'ga yuborilmadi. Obuna uzaytirilgach qayta yuboring.",
   },
 };
 

@@ -5,7 +5,10 @@ export const PAYMENT_TELEGRAM_USERNAME = "Jahongir_data365";
 export const PRICE_PER_MONTH_USD = 35;
 export const YEARLY_DISCOUNT_PERCENT = 10;
 
-export const SUBSCRIPTION_MONTHS = [3, 6, 12] as const;
+// A warning shows in the dashboard this many days before the subscription ends.
+export const EXPIRY_WARNING_DAYS = 7;
+
+export const SUBSCRIPTION_MONTHS = [1, 3, 6, 12] as const;
 export type SubscriptionMonths = (typeof SUBSCRIPTION_MONTHS)[number];
 
 export function isSubscriptionMonths(value: unknown): value is SubscriptionMonths {
@@ -36,4 +39,20 @@ export function addMonths(from: Date, months: number): Date {
 
 export function isSubscriptionActive(endsAt?: Date | null): boolean {
   return !!endsAt && new Date(endsAt).getTime() > Date.now();
+}
+
+// A subscription was granted and its term has run out. Accounts that were never given one are not "expired".
+export function isSubscriptionExpired(endsAt?: Date | null): boolean {
+  return !!endsAt && !isSubscriptionActive(endsAt);
+}
+
+// Whole days left until the subscription ends (rounded up); null when none is running.
+export function subscriptionDaysLeft(endsAt?: Date | null): number | null {
+  if (!isSubscriptionActive(endsAt)) return null;
+  return Math.ceil((new Date(endsAt!).getTime() - Date.now()) / 86_400_000);
+}
+
+// Leads are delivered to the CRM unless the account's subscription has expired. Admins are never blocked.
+export function canDeliverLeads(user: { role?: string; subscriptionEndsAt?: Date | null }): boolean {
+  return user.role === "admin" || !isSubscriptionExpired(user.subscriptionEndsAt);
 }

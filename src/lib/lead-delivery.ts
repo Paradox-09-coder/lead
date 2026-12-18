@@ -6,6 +6,9 @@ import {
   type IntegrationDocument,
 } from "@/models/Integration";
 import { Lead, type LeadDocument } from "@/models/Lead";
+import { User } from "@/models/User";
+import { canDeliverLeads } from "@/lib/subscription";
+import { uz } from "@/i18n/dict/uz";
 import { pushLeadToCrm, type CrmLeadMeta, type LeadFields } from "@/lib/crm-push";
 import { FACEBOOK_GRAPH_VERSION } from "@/lib/facebook-oauth";
 import type { CrmEntity } from "@/lib/crm-entity";
@@ -125,6 +128,16 @@ export async function deliverLeadToCrm(
 ): Promise<LeadDocument> {
   if (!lead.targetConnection) {
     lead.status = "saved";
+    await lead.save();
+    return lead;
+  }
+
+  // An expired subscription stops CRM delivery. The lead is still stored (as failed), so it can be resent once the
+  // subscription is renewed.
+  const owner = await User.findById(lead.user).select("role subscriptionEndsAt").lean();
+  if (owner && !canDeliverLeads(owner)) {
+    lead.status = "failed";
+    lead.errorMessage = uz.subscription.blockedLead;
     await lead.save();
     return lead;
   }
