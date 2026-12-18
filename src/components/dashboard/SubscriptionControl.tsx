@@ -23,7 +23,14 @@ export function SubscriptionControl({ userId, labels, isActive }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ months: value }),
       });
-      if (res.ok) router.refresh();
+      if (res.ok) {
+        router.refresh();
+      } else {
+        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        alert(data?.error ?? `Xato (${res.status})`);
+      }
+    } catch {
+      alert("Tarmoq xatosi");
     } finally {
       setPending(false);
     }

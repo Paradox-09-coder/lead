@@ -74,9 +74,7 @@ export default async function AdminClientsPage() {
                 </td>
                 <td className="px-4 py-3 text-muted whitespace-nowrap">{formatDate(client.createdAt)}</td>
                 <td className="px-4 py-3 whitespace-nowrap">
-                  {client.role === "admin" ? (
-                    <span className="text-muted">—</span>
-                  ) : isSubscriptionActive(client.subscriptionEndsAt) ? (
+                  {isSubscriptionActive(client.subscriptionEndsAt) ? (
                     <span className="text-success">
                       {t("admin.subActive")} · {formatDate(client.subscriptionEndsAt!)}
                     </span>
@@ -87,20 +85,18 @@ export default async function AdminClientsPage() {
                   )}
                 </td>
                 <td className="px-4 py-3">
-                  {client.role !== "admin" && (
-                    <SubscriptionControl
-                      userId={client.id}
-                      isActive={isSubscriptionActive(client.subscriptionEndsAt)}
-                      labels={{
-                        m3: t("admin.months3"),
-                        m6: t("admin.months6"),
-                        m12: t("admin.months12"),
-                        activate: t("admin.activate"),
-                        deactivate: t("admin.deactivate"),
-                        confirmOff: t("admin.confirmOff"),
-                      }}
-                    />
-                  )}
+                  <SubscriptionControl
+                    userId={client.id}
+                    isActive={isSubscriptionActive(client.subscriptionEndsAt)}
+                    labels={{
+                      m3: t("admin.months3"),
+                      m6: t("admin.months6"),
+                      m12: t("admin.months12"),
+                      activate: t("admin.activate"),
+                      deactivate: t("admin.deactivate"),
+                      confirmOff: t("admin.confirmOff"),
+                    }}
+                  />
                 </td>
                 <td className="px-4 py-3">
                   {client.role !== "admin" && (
