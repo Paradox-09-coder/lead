@@ -13,6 +13,7 @@ import {
   KeyRound,
   Settings,
   Users,
+  CreditCard,
   type LucideIcon,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
@@ -54,7 +55,10 @@ const NAV_GROUPS: NavGroup[] = [
   },
   {
     titleKey: "sidebar.account",
-    items: [{ href: "/dashboard/settings", key: "sidebar.settings", icon: Settings }],
+    items: [
+      { href: "/dashboard/pricing", key: "sidebar.pricing", icon: CreditCard },
+      { href: "/dashboard/settings", key: "sidebar.settings", icon: Settings },
+    ],
   },
 ];
 

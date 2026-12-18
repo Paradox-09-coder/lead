@@ -205,6 +205,7 @@ export const uz = {
     settings: "Sozlamalar",
     admin: "Mijozlar",
     adminGroup: "ADMINISTRATSIYA",
+    pricing: "Tariflar",
   },
 
   topbar: {
@@ -855,6 +856,33 @@ export const uz = {
     statFailed: "Xatolik",
     roleAdmin: "Admin",
     roleUser: "Mijoz",
+    colSubscription: "Obuna",
+    colActivate: "Obunani yoqish",
+    subActive: "Faol",
+    subExpired: "Muddati tugagan",
+    subNone: "Yoqilmagan",
+    months3: "3 oy",
+    months6: "6 oy",
+    months12: "1 yil",
+    activate: "Yoqish",
+    deactivate: "O'chirish",
+    confirmOff: "Obunani o'chirasizmi?",
+  },
+
+  subscription: {
+    title: "Tariflar",
+    activeUntil: "Obuna faol: {date} gacha",
+    inactive: "Obuna yoqilmagan. Tarifni tanlab, to'lov uchun Telegram orqali bog'laning.",
+    plan3: "3 oylik",
+    plan6: "6 oylik",
+    plan12: "1 yillik",
+    perMonth: "oyiga ≈ {price}",
+    feat1: "Barcha integratsiyalar va veb-formalar",
+    feat2: "Hisobotlar va Conversion API",
+    feat3: "Texnik yordam",
+    pay: "To'lov qilish",
+    telegramMessage: "Salom! LeadSync uchun {months} oylik obunani ({price}) to'lamoqchiman. Email: {email}",
+    note: "«To'lov qilish» tugmasi Telegramda to'lov bo'yicha menejer bilan chatni ochadi. To'lovdan so'ng obunangiz qo'lda yoqiladi.",
   },
 };
 

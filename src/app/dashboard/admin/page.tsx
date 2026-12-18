@@ -4,6 +4,8 @@ import { Users } from "lucide-react";
 import { isAdminSession } from "@/lib/server-session";
 import { getAdminClientsOverview } from "@/lib/admin-stats";
 import { ImpersonateButton } from "@/components/dashboard/ImpersonateButton";
+import { SubscriptionControl } from "@/components/dashboard/SubscriptionControl";
+import { isSubscriptionActive } from "@/lib/subscription";
 import { getT } from "@/i18n/server";
 import { REPORT_TIMEZONE } from "@/lib/reports";
 
@@ -36,6 +38,8 @@ export default async function AdminClientsPage() {
               <th className="px-4 py-3 font-medium text-right">{t("admin.colBitrix")}</th>
               <th className="px-4 py-3 font-medium text-right">{t("admin.colAmo")}</th>
               <th className="px-4 py-3 font-medium">{t("admin.colJoined")}</th>
+              <th className="px-4 py-3 font-medium">{t("admin.colSubscription")}</th>
+              <th className="px-4 py-3 font-medium">{t("admin.colActivate")}</th>
               <th className="px-4 py-3 font-medium"></th>
             </tr>
           </thead>
@@ -69,6 +73,35 @@ export default async function AdminClientsPage() {
                   {client.amoCount > 0 ? client.amoCount : <span className="text-muted">—</span>}
                 </td>
                 <td className="px-4 py-3 text-muted whitespace-nowrap">{formatDate(client.createdAt)}</td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  {client.role === "admin" ? (
+                    <span className="text-muted">—</span>
+                  ) : isSubscriptionActive(client.subscriptionEndsAt) ? (
+                    <span className="text-success">
+                      {t("admin.subActive")} · {formatDate(client.subscriptionEndsAt!)}
+                    </span>
+                  ) : (
+                    <span className="text-muted">
+                      {client.subscriptionEndsAt ? t("admin.subExpired") : t("admin.subNone")}
+                    </span>
+                  )}
+                </td>
+                <td className="px-4 py-3">
+                  {client.role !== "admin" && (
+                    <SubscriptionControl
+                      userId={client.id}
+                      isActive={isSubscriptionActive(client.subscriptionEndsAt)}
+                      labels={{
+                        m3: t("admin.months3"),
+                        m6: t("admin.months6"),
+                        m12: t("admin.months12"),
+                        activate: t("admin.activate"),
+                        deactivate: t("admin.deactivate"),
+                        confirmOff: t("admin.confirmOff"),
+                      }}
+                    />
+                  )}
+                </td>
                 <td className="px-4 py-3">
                   {client.role !== "admin" && (
                     <ImpersonateButton userId={client.id} label={t("admin.actionLogin")} />

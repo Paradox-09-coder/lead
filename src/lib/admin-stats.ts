@@ -10,6 +10,7 @@ export interface AdminClientRow {
   email: string;
   role: "user" | "admin";
   createdAt: Date;
+  subscriptionEndsAt: Date | null;
   leadsCount: number;
   formsCount: number;
   bitrixCount: number;
@@ -48,6 +49,7 @@ export async function getAdminClientsOverview(): Promise<AdminClientRow[]> {
       email: user.email,
       role: user.role,
       createdAt: user.createdAt,
+      subscriptionEndsAt: user.subscriptionEndsAt ?? null,
       leadsCount: leadsByUser.get(id) ?? 0,
       formsCount: formsByUser.get(id) ?? 0,
       bitrixCount: bitrixByUser.get(id) ?? 0,

@@ -10,6 +10,9 @@ export interface UserDocument extends mongoose.Document {
   // Telegram user id, set once the account is linked from the Telegram Mini App.
   telegramId?: string;
   role: "user" | "admin";
+  // Paid subscription: set by an admin once the client has paid (via Telegram).
+  subscriptionEndsAt?: Date;
+  subscriptionMonths?: number;
   createdAt: Date;
   comparePassword(candidate: string): Promise<boolean>;
 }
@@ -55,6 +58,8 @@ const userSchema = new Schema<UserDocument>(
       enum: ["user", "admin"],
       default: "user",
     },
+    subscriptionEndsAt: { type: Date },
+    subscriptionMonths: { type: Number },
   },
   { timestamps: true },
 );
