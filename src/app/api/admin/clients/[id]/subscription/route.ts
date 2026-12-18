@@ -3,7 +3,8 @@ import { connectDB } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import { Payment } from "@/models/Payment";
 import { getSessionUserId, isAdminSession } from "@/lib/server-session";
-import { addMonths, getSubscriptionPricing, isSubscriptionMonths, isSubscriptionActive } from "@/lib/subscription";
+import { addMonths, isSubscriptionMonths, isSubscriptionActive } from "@/lib/subscription";
+import { getSubscriptionPrices } from "@/lib/subscription-prices";
 
 export const runtime = "nodejs";
 
@@ -26,7 +27,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   if (months === 0) {
-    user.subscriptionEndsAt = undefined;
+    // Switching off ends the subscription now (not "never had one"), so CRM delivery stops and the client sees the
+    // expired notice.
+    user.subscriptionEndsAt = new Date();
     user.subscriptionMonths = undefined;
   } else if (isSubscriptionMonths(months)) {
     const start = isSubscriptionActive(user.subscriptionEndsAt) ? user.subscriptionEndsAt! : new Date();
@@ -42,7 +45,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     await Payment.create({
       user: user._id,
       months,
-      amount: getSubscriptionPricing(months).total,
+      amount: (await getSubscriptionPrices())[months],
       grantedBy: (await getSessionUserId()) ?? undefined,
     });
   }

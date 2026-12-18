@@ -31,9 +31,14 @@ export function getTelegramPayUrl(text: string): string {
   return `https://t.me/${PAYMENT_TELEGRAM_USERNAME}?text=${encodeURIComponent(text)}`;
 }
 
+// Same day N months later; when that month is shorter (Jan 31 + 1 month) it is the last day of that month.
 export function addMonths(from: Date, months: number): Date {
   const next = new Date(from);
+  const day = next.getDate();
+  next.setDate(1);
   next.setMonth(next.getMonth() + months);
+  const lastDay = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+  next.setDate(Math.min(day, lastDay));
   return next;
 }
 

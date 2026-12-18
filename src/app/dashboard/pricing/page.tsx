@@ -1,46 +1,46 @@
 import { Check, Send } from "lucide-react";
 import { connectDB } from "@/lib/mongodb";
 import { User } from "@/models/User";
-import { getSessionUserId } from "@/lib/server-session";
+import { getSession } from "@/lib/server-session";
 import { getT } from "@/i18n/server";
 import { REPORT_TIMEZONE } from "@/lib/reports";
-import {
-  SUBSCRIPTION_MONTHS,
-  formatUsd,
-  getSubscriptionPricing,
-  getTelegramPayUrl,
-  isSubscriptionActive,
-} from "@/lib/subscription";
+import { SUBSCRIPTION_MONTHS, formatUsd, getTelegramPayUrl, isSubscriptionActive } from "@/lib/subscription";
+import { getSubscriptionPrices, planDiscount } from "@/lib/subscription-prices";
+import { PriceEditor } from "@/components/dashboard/PriceEditor";
 
 export default async function PricingPage() {
   const { t, locale } = await getT();
   const localeTag = locale === "uz" ? "uz-UZ" : locale === "ru" ? "ru-RU" : "en-US";
 
-  const userId = await getSessionUserId();
+  const session = await getSession();
+  const isAdmin = session?.role === "admin";
   let endsAt: Date | null = null;
   let email = "";
-  if (userId) {
+  if (session?.userId && !isAdmin) {
     await connectDB();
-    const user = await User.findById(userId).lean();
+    const user = await User.findById(session.userId).lean();
     endsAt = user?.subscriptionEndsAt ?? null;
     email = user?.email ?? "";
   }
   const active = isSubscriptionActive(endsAt);
+  const prices = await getSubscriptionPrices();
 
   return (
     <div>
       <h1 className="text-2xl font-semibold">{t("subscription.title")}</h1>
       <p className="mt-1 text-sm text-muted">
-        {active
-          ? t("subscription.activeUntil", {
-              date: new Date(endsAt!).toLocaleDateString(localeTag, { timeZone: REPORT_TIMEZONE }),
-            })
-          : t("subscription.inactive")}
+        {isAdmin
+          ? t("subscription.adminHint")
+          : active
+            ? t("subscription.activeUntil", {
+                date: new Date(endsAt!).toLocaleDateString(localeTag, { timeZone: REPORT_TIMEZONE }),
+              })
+            : t("subscription.inactive")}
       </p>
 
       <div className="mt-6 grid sm:grid-cols-2 xl:grid-cols-4 gap-4 max-w-6xl">
         {SUBSCRIPTION_MONTHS.map((months) => {
-          const price = getSubscriptionPricing(months);
+          const price = planDiscount(prices, months);
           const popular = months === 12;
           const message = t("subscription.telegramMessage", {
             months,
@@ -77,21 +77,36 @@ export default async function PricingPage() {
                 ))}
               </ul>
 
-              <a
-                href={getTelegramPayUrl(message)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-auto inline-flex items-center justify-center gap-2 rounded-md bg-primary hover:bg-primary-hover text-white py-2.5 text-sm font-medium transition-colors"
-              >
-                <Send className="size-4" />
-                {t("subscription.pay")}
-              </a>
+              {!isAdmin && (
+                <a
+                  href={getTelegramPayUrl(message)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-auto inline-flex items-center justify-center gap-2 rounded-md bg-primary hover:bg-primary-hover text-white py-2.5 text-sm font-medium transition-colors"
+                >
+                  <Send className="size-4" />
+                  {t("subscription.pay")}
+                </a>
+              )}
             </div>
           );
         })}
       </div>
 
-      <p className="mt-4 text-xs text-muted">{t("subscription.note")}</p>
+      {isAdmin ? (
+        <PriceEditor
+          prices={prices}
+          labels={{
+            title: t("subscription.editTitle"),
+            hint: t("subscription.editHint"),
+            save: t("subscription.editSave"),
+            saved: t("subscription.editSaved"),
+            plans: Object.fromEntries(SUBSCRIPTION_MONTHS.map((m) => [m, t(`subscription.plan${m}`)])),
+          }}
+        />
+      ) : (
+        <p className="mt-4 text-xs text-muted">{t("subscription.note")}</p>
+      )}
     </div>
   );
 }

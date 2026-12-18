@@ -10,14 +10,10 @@ import { Avatar, Card, EmptyState, PageHeader } from "@/components/ui/glass";
 import { formatUsd, isSubscriptionActive } from "@/lib/subscription";
 import { REPORT_TIMEZONE } from "@/lib/reports";
 import { getT } from "@/i18n/server";
+import { backfillMissingPayments, paymentMonthKey } from "@/lib/payments";
 
 const MONTHS_SHOWN = 12;
-
-// "2026-12" for the month a date falls in, Tashkent time.
-function monthKey(date: Date): string {
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: REPORT_TIMEZONE, year: "numeric", month: "2-digit" }).formatToParts(date);
-  return `${parts.find((p) => p.type === "year")!.value}-${parts.find((p) => p.type === "month")!.value}`;
-}
+const monthKey = paymentMonthKey;
 
 export default async function AdminPaymentsPage() {
   if (!(await isAdminSession())) redirect("/dashboard");
@@ -28,6 +24,7 @@ export default async function AdminPaymentsPage() {
     new Date(date).toLocaleDateString(localeTag, { timeZone: REPORT_TIMEZONE, day: "2-digit", month: "2-digit", year: "numeric" });
 
   await connectDB();
+  await backfillMissingPayments();
   const [payments, activeSubs] = await Promise.all([
     Payment.find().sort({ createdAt: -1 }).lean(),
     User.countDocuments({ subscriptionEndsAt: { $gt: new Date() } }),

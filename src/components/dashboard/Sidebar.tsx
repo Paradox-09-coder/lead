@@ -75,15 +75,13 @@ export const ADMIN_NAV_GROUP: NavGroup = {
   ],
 };
 
-// Admins see a short menu: home, the account group (tariffs, settings) and administration.
-const ADMIN_MAIN_HREFS = new Set(["/dashboard"]);
+// Admins see a short menu: home with payments under it, tariffs, clients, and settings at the very bottom.
+const navItem = (href: string) =>
+  [...NAV_GROUPS, ADMIN_NAV_GROUP].flatMap((group) => group.items).find((item) => item.href === href)!;
 const ADMIN_NAV_GROUPS: NavGroup[] = [
-  ...NAV_GROUPS.filter((group) => group.titleKey !== "sidebar.resources").map((group) =>
-    group.titleKey === "sidebar.main"
-      ? { ...group, items: group.items.filter((item) => ADMIN_MAIN_HREFS.has(item.href)) }
-      : group,
-  ),
-  ADMIN_NAV_GROUP,
+  { titleKey: "sidebar.main", items: [navItem("/dashboard"), navItem("/dashboard/admin/payments")] },
+  { titleKey: "sidebar.account", items: [navItem("/dashboard/pricing")] },
+  { titleKey: "sidebar.adminGroup", items: [navItem("/dashboard/admin"), navItem("/dashboard/settings")] },
 ];
 
 /** The nav item whose page the pathname belongs to (longest matching href wins). */
