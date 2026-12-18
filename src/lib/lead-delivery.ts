@@ -132,7 +132,7 @@ export async function deliverLeadToCrm(
     return lead;
   }
 
-  // An expired subscription stops CRM delivery. The lead is still stored (as failed), so it can be resent once the
+  // No running subscription (never given, or expired) stops CRM delivery. The lead is still stored (as failed), so it can be resent once the
   // subscription is renewed.
   const owner = await User.findById(lead.user).select("role subscriptionEndsAt").lean();
   if (owner && !canDeliverLeads(owner)) {

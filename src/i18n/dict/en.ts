@@ -912,6 +912,9 @@ export const en: Dict = {
   },
 
   subscription: {
+    lockedTitle: "Choose a plan",
+    lockedText: "This feature needs an active subscription. Pick a plan and pay — once it is switched on you can connect Facebook, your CRM and the other services.",
+    choosePlan: "Choose a plan",
     adminHint: "The tariffs your clients see. Change the prices in the form below.",
     editTitle: "Edit prices",
     editHint: "Full price for each term (USD). The discount percent is worked out from the 1-month price. New prices apply to payments from now on.",

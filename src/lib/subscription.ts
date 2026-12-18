@@ -57,7 +57,15 @@ export function subscriptionDaysLeft(endsAt?: Date | null): number | null {
   return Math.ceil((new Date(endsAt!).getTime() - Date.now()) / 86_400_000);
 }
 
-// Leads are delivered to the CRM unless the account's subscription has expired. Admins are never blocked.
-export function canDeliverLeads(user: { role?: string; subscriptionEndsAt?: Date | null }): boolean {
-  return user.role === "admin" || !isSubscriptionExpired(user.subscriptionEndsAt);
+// The services (connecting Facebook/CRM, integrations, forms, API, sending leads to the CRM) need a running
+// subscription: accounts never given one and expired ones are both locked out. Admins are never blocked.
+export function hasServiceAccess(user: { role?: string; subscriptionEndsAt?: Date | null }): boolean {
+  return user.role === "admin" || isSubscriptionActive(user.subscriptionEndsAt);
 }
+
+export function canDeliverLeads(user: { role?: string; subscriptionEndsAt?: Date | null }): boolean {
+  return hasServiceAccess(user);
+}
+
+// Dashboard pages a client without a subscription can still open; every other page shows "choose a plan".
+export const OPEN_DASHBOARD_PATHS = ["/dashboard", "/dashboard/pricing", "/dashboard/settings"];

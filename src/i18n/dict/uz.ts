@@ -912,6 +912,9 @@ export const uz = {
   },
 
   subscription: {
+    lockedTitle: "Tarif oling",
+    lockedText: "Bu xizmatdan foydalanish uchun faol obuna kerak. Tarifni tanlang va to'lov qiling — obunangiz yoqilgach Facebook, CRM va boshqa xizmatlarni ulay olasiz.",
+    choosePlan: "Tarifni tanlash",
     adminHint: "Mijozlar ko'radigan tariflar. Narxlarni pastdagi formada o'zgartiring.",
     editTitle: "Narxlarni tahrirlash",
     editHint: "Har bir muddat uchun to'liq narx (USD). Chegirma foizi 1 oylik narxga nisbatan avtomatik hisoblanadi. Yangi narx bundan keyingi to'lovlarga yoziladi.",
@@ -934,7 +937,7 @@ export const uz = {
     expiresSoon: "Obunangiz {date} kuni tugaydi ({days} kun qoldi). Muddat tugagach lidlar CRM'ga yuborilmaydi.",
     expired: "Obuna muddati tugagan. Yangi lidlar CRM'ga yuborilmayapti.",
     renew: "Obunani uzaytirish",
-    blockedLead: "Obuna muddati tugagan: lid CRM'ga yuborilmadi. Obuna uzaytirilgach qayta yuboring.",
+    blockedLead: "Obuna faol emas: lid CRM'ga yuborilmadi. Obuna yoqilgach qayta yuboring.",
   },
 };
 

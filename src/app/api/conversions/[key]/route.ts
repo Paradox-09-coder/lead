@@ -10,6 +10,7 @@ import {
   parseAmount,
   sendConversionEvent,
 } from "@/lib/conversions";
+import { NO_SUBSCRIPTION_MESSAGE, userHasServiceAccess } from "@/lib/service-access";
 
 export const runtime = "nodejs";
 
@@ -58,6 +59,7 @@ async function handle(request: NextRequest, { params }: { params: Promise<{ key:
   const endpoint = await ConversionEndpoint.findOne({ key }).select("+accessToken");
   if (!endpoint) return fail("Endpoint topilmadi", 404);
   if (endpoint.status !== "active") return fail("Endpoint to'xtatilgan", 403);
+  if (!(await userHasServiceAccess(String(endpoint.user)))) return fail(NO_SUBSCRIPTION_MESSAGE, 402);
 
   const input = await readParams(request);
   const fullName = text(input.full_name);

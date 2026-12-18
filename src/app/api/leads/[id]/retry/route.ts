@@ -3,6 +3,7 @@ import { localizedJson } from "@/i18n/api";
 import { connectDB } from "@/lib/mongodb";
 import { Lead } from "@/models/Lead";
 import { getSessionUserId } from "@/lib/server-session";
+import { requireServiceAccess } from "@/lib/service-access";
 import { retryLead } from "@/lib/lead-delivery";
 import { toErrorResponseBody } from "@/lib/api-error";
 
@@ -14,6 +15,8 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
   if (!userId) {
     return localizedJson({ message: "Avtorizatsiya talab qilinadi" }, { status: 401 });
   }
+  const noAccess = await requireServiceAccess(userId);
+  if (noAccess) return noAccess;
 
   try {
     await connectDB();

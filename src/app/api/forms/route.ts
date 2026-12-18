@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/mongodb";
 import { Connection } from "@/models/Connection";
 import { WebForm, WEB_FORM_SOURCES, type WebFormSource } from "@/models/WebForm";
 import { getSessionUserId } from "@/lib/server-session";
+import { requireServiceAccess } from "@/lib/service-access";
 import { generateFormSlug, toPublicWebForm } from "@/lib/web-forms";
 import { toErrorResponseBody } from "@/lib/api-error";
 
@@ -34,6 +35,8 @@ export async function POST(request: NextRequest) {
   if (!userId) {
     return localizedJson({ message: "Avtorizatsiya talab qilinadi" }, { status: 401 });
   }
+  const noAccess = await requireServiceAccess(userId);
+  if (noAccess) return noAccess;
 
   try {
     const body = (await request.json()) as Record<string, unknown>;

@@ -3,6 +3,7 @@ import { localizedJson } from "@/i18n/api";
 import { connectDB } from "@/lib/mongodb";
 import { Connection, type ConnectionDocument } from "@/models/Connection";
 import { getSessionUserId } from "@/lib/server-session";
+import { requireServiceAccess } from "@/lib/service-access";
 import { verifyBitrix24Webhook } from "@/lib/verify-bitrix24";
 import { verifyAmoCrmToken } from "@/lib/verify-amocrm";
 import { toErrorResponseBody } from "@/lib/api-error";
@@ -43,6 +44,8 @@ export async function POST(request: NextRequest) {
   if (!userId) {
     return localizedJson({ message: "Avtorizatsiya talab qilinadi" }, { status: 401 });
   }
+  const noAccess = await requireServiceAccess(userId);
+  if (noAccess) return noAccess;
 
   try {
     const { platform, webhookUrl, accountUrl, jwtToken, pageId, pageName, pageAccessToken } =

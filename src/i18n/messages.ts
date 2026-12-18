@@ -6,6 +6,10 @@ import type { Locale } from "./config";
 // `{x}` marks a variable part of the message.
 const MESSAGES: Record<string, { ru: string; en: string }> = {
   "Avtorizatsiya talab qilinadi": { ru: "Требуется авторизация", en: "Authentication required" },
+  "Bu xizmat uchun faol obuna kerak. Tarifni tanlang": {
+    ru: "Для этого сервиса нужна активная подписка. Выберите тариф",
+    en: "This feature needs an active subscription. Choose a plan",
+  },
   "CRM ulanishi topilmadi": { ru: "CRM-подключение не найдено", en: "CRM connection not found" },
   "CRM ulanishi topilmadi (o'chirilgan bo'lishi mumkin)": {
     ru: "CRM-подключение не найдено (возможно, удалено)",

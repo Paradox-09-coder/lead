@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { OPEN_DASHBOARD_PATHS } from "@/lib/subscription";
 import { X } from "lucide-react";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { Topbar } from "@/components/dashboard/Topbar";
@@ -22,13 +24,18 @@ export function DashboardShell({
   user,
   isAdmin = false,
   banner,
+  lockedScreen,
 }: {
   children: ReactNode;
   user?: DashboardUser;
   isAdmin?: boolean;
   banner?: ReactNode;
+  /** Set for a client without a running subscription: replaces every page except the open ones. */
+  lockedScreen?: ReactNode;
 }) {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const pathname = usePathname();
+  const showLocked = !!lockedScreen && !OPEN_DASHBOARD_PATHS.includes(pathname);
 
   return (
     <MockDataProvider>
@@ -62,7 +69,7 @@ export function DashboardShell({
           <Topbar onMenuClick={() => setIsMobileNavOpen(true)} user={user} />
           <main className="mx-auto w-full max-w-[1440px] px-4 pt-5 pb-16 sm:px-6 lg:px-8">
             {banner}
-            <div className="page-in">{children}</div>
+            <div className="page-in">{showLocked ? lockedScreen : children}</div>
           </main>
         </div>
       </div>

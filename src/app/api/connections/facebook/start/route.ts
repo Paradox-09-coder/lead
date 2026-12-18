@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "node:crypto";
+import { getSessionUserId } from "@/lib/server-session";
+import { userHasServiceAccess } from "@/lib/service-access";
 import { FACEBOOK_OAUTH_STATE_COOKIE, getFacebookRedirectUri } from "@/lib/facebook-oauth";
 
 export const runtime = "nodejs";
@@ -13,6 +15,10 @@ export const runtime = "nodejs";
 // "Login Configuration" (App Dashboard > Facebook Login for Business >
 // Configurations) rather than listed as a raw `scope` string.
 export async function GET(request: NextRequest) {
+  const userId = await getSessionUserId();
+  if (!userId) return NextResponse.redirect(new URL("/login", request.nextUrl.origin));
+  if (!(await userHasServiceAccess(userId))) return NextResponse.redirect(new URL("/dashboard/pricing", request.nextUrl.origin));
+
   const appId = process.env.FB_APP_ID;
   const configId = process.env.FB_LOGIN_CONFIG_ID;
   if (!appId || !configId) {

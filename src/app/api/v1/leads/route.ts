@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/mongodb";
 import { Connection, type ConnectionDocument } from "@/models/Connection";
 import { Lead, type LeadDocument, type LeadStatus } from "@/models/Lead";
 import { authenticateApiKey } from "@/lib/api-keys";
+import { NO_SUBSCRIPTION_MESSAGE, userHasServiceAccess } from "@/lib/service-access";
 import { deliverLeadToCrm } from "@/lib/lead-delivery";
 import { toPublicLead } from "@/lib/public-lead";
 
@@ -48,6 +49,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const userId = await authenticateApiKey(request);
   if (!userId) return unauthorized();
+  if (!(await userHasServiceAccess(userId))) {
+    return NextResponse.json({ error: "subscription_required", message: NO_SUBSCRIPTION_MESSAGE }, { status: 402 });
+  }
 
   let body: Record<string, unknown>;
   try {

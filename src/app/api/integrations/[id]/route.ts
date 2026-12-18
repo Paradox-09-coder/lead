@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/mongodb";
 import { Connection } from "@/models/Connection";
 import { Integration } from "@/models/Integration";
 import { getSessionUserId } from "@/lib/server-session";
+import { requireServiceAccess } from "@/lib/service-access";
 import { toErrorResponseBody } from "@/lib/api-error";
 import {
   FieldMappingError,
@@ -23,6 +24,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (!userId) {
     return localizedJson({ message: "Avtorizatsiya talab qilinadi" }, { status: 401 });
   }
+  const noAccess = await requireServiceAccess(userId);
+  if (noAccess) return noAccess;
 
   try {
     const body = (await request.json()) as {

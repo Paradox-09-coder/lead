@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { localizedJson } from "@/i18n/api";
 import { connectDB } from "@/lib/mongodb";
 import { getSessionUserId } from "@/lib/server-session";
+import { requireServiceAccess } from "@/lib/service-access";
 import { syncFacebookLeads } from "@/lib/facebook-sync";
 import { toErrorResponseBody } from "@/lib/api-error";
 
@@ -14,6 +15,8 @@ export async function POST() {
   if (!userId) {
     return localizedJson({ message: "Avtorizatsiya talab qilinadi" }, { status: 401 });
   }
+  const noAccess = await requireServiceAccess(userId);
+  if (noAccess) return noAccess;
 
   try {
     await connectDB();
