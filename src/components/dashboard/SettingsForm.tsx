@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { CheckCircle2, ExternalLink, KeyRound, Mail, Send, User2 } from "lucide-react";
 import { useT } from "@/i18n/client";
+import { PasswordInput } from "@/components/PasswordInput";
 
 async function readMessage(response: Response, fallback: string): Promise<string> {
   try {
@@ -213,30 +214,28 @@ function PasswordSection({ email }: { email: string }) {
             <label htmlFor="newPassword" className="block text-sm font-medium">
               {t("settings.newPassword")}
             </label>
-            <input
+            <PasswordInput
               id="newPassword"
-              type="password"
               required
               minLength={6}
               autoComplete="new-password"
               value={newPassword}
               onChange={(event) => setNewPassword(event.target.value)}
-              className="mt-1.5 w-full field rounded-[14px] px-3 py-2 outline-none focus:border-primary"
+              className="w-full field rounded-[14px] px-3 py-2 outline-none focus:border-primary"
             />
           </div>
           <div>
             <label htmlFor="confirmPassword" className="block text-sm font-medium">
               {t("settings.confirmPassword")}
             </label>
-            <input
+            <PasswordInput
               id="confirmPassword"
-              type="password"
               required
               minLength={6}
               autoComplete="new-password"
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
-              className="mt-1.5 w-full field rounded-[14px] px-3 py-2 outline-none focus:border-primary"
+              className="w-full field rounded-[14px] px-3 py-2 outline-none focus:border-primary"
             />
           </div>
 

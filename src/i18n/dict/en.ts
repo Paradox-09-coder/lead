@@ -170,6 +170,8 @@ export const en: Dict = {
   },
 
   auth: {
+    showPassword: "Show password",
+    hidePassword: "Hide password",
     loginTitle: "Log in",
     loginSub: "Sign in to your account",
     loginSubmit: "Log in",

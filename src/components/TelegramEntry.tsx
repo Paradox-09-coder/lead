@@ -7,6 +7,7 @@ import Script from "next/script";
 import { RefreshCw } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { useT } from "@/i18n/client";
+import { PasswordInput } from "@/components/PasswordInput";
 
 // The part of Telegram's Mini App SDK (telegram-web-app.js) used here.
 interface TelegramWebApp {
@@ -220,14 +221,13 @@ export function TelegramEntry() {
                 <label className="block text-sm font-medium" htmlFor="tg-password">
                   {t("auth.password")}
                 </label>
-                <input
+                <PasswordInput
                   id="tg-password"
-                  type="password"
                   required
                   autoComplete="current-password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  className="mt-1.5 w-full rounded-md border border-border bg-transparent px-3 py-2 outline-none focus:border-primary"
+                  className="w-full rounded-md border border-border bg-transparent px-3 py-2 outline-none focus:border-primary"
                 />
               </div>
 

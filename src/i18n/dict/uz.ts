@@ -170,6 +170,8 @@ export const uz = {
   },
 
   auth: {
+    showPassword: "Parolni ko'rsatish",
+    hidePassword: "Parolni yashirish",
     loginTitle: "Kirish",
     loginSub: "Hisobingizga kiring",
     loginSubmit: "Kirish",

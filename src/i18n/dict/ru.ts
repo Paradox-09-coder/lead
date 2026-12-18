@@ -170,6 +170,8 @@ export const ru: Dict = {
   },
 
   auth: {
+    showPassword: "Показать пароль",
+    hidePassword: "Скрыть пароль",
     loginTitle: "Войти",
     loginSub: "Войдите в свой аккаунт",
     loginSubmit: "Войти",

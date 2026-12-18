@@ -7,6 +7,7 @@ import { Logo } from "@/components/Logo";
 import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 import { registerUser } from "@/lib/auth-client";
 import { useT } from "@/i18n/client";
+import { PasswordInput } from "@/components/PasswordInput";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -86,14 +87,13 @@ export default function RegisterPage() {
               <label className="block text-sm font-medium" htmlFor="password">
                 {t("auth.password")}
               </label>
-              <input
+              <PasswordInput
                 id="password"
-                type="password"
                 required
                 minLength={6}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="mt-1.5 w-full rounded-md border border-border bg-transparent px-3 py-2 outline-none focus:border-primary"
+                className="w-full rounded-md border border-border bg-transparent px-3 py-2 outline-none focus:border-primary"
               />
             </div>
 
