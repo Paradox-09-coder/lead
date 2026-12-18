@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { User } from "@/models/User";
-import { isAdminSession } from "@/lib/server-session";
-import { addMonths, isSubscriptionMonths, isSubscriptionActive } from "@/lib/subscription";
+import { Payment } from "@/models/Payment";
+import { getSessionUserId, isAdminSession } from "@/lib/server-session";
+import { addMonths, getSubscriptionPricing, isSubscriptionMonths, isSubscriptionActive } from "@/lib/subscription";
 
 export const runtime = "nodejs";
 
@@ -36,5 +37,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   await user.save();
+  // Each activation is a payment taken in Telegram; record it at the tariff price for the "To'lovlar" analytics.
+  if (isSubscriptionMonths(months)) {
+    await Payment.create({
+      user: user._id,
+      months,
+      amount: getSubscriptionPricing(months).total,
+      grantedBy: (await getSessionUserId()) ?? undefined,
+    });
+  }
   return NextResponse.json({ ok: true, subscriptionEndsAt: user.subscriptionEndsAt ?? null });
 }

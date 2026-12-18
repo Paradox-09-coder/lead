@@ -14,6 +14,7 @@ import {
   Settings,
   Users,
   CreditCard,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
@@ -68,8 +69,22 @@ export const NAV_GROUPS: NavGroup[] = [
 // Visible to admin accounts only.
 export const ADMIN_NAV_GROUP: NavGroup = {
   titleKey: "sidebar.adminGroup",
-  items: [{ href: "/dashboard/admin", key: "sidebar.admin", icon: Users, tile: "indigo" }],
+  items: [
+    { href: "/dashboard/admin", key: "sidebar.admin", icon: Users, tile: "indigo" },
+    { href: "/dashboard/admin/payments", key: "sidebar.payments", icon: Wallet, tile: "green" },
+  ],
 };
+
+// Admins see a short menu: home, the account group (tariffs, settings) and administration.
+const ADMIN_MAIN_HREFS = new Set(["/dashboard"]);
+const ADMIN_NAV_GROUPS: NavGroup[] = [
+  ...NAV_GROUPS.filter((group) => group.titleKey !== "sidebar.resources").map((group) =>
+    group.titleKey === "sidebar.main"
+      ? { ...group, items: group.items.filter((item) => ADMIN_MAIN_HREFS.has(item.href)) }
+      : group,
+  ),
+  ADMIN_NAV_GROUP,
+];
 
 /** The nav item whose page the pathname belongs to (longest matching href wins). */
 export function activeNavItem(pathname: string): NavItem | undefined {
@@ -108,7 +123,7 @@ export function Sidebar({ onNavigate, isAdmin = false }: { onNavigate?: () => vo
       </div>
 
       <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto [scrollbar-width:none]">
-        {(isAdmin ? [...NAV_GROUPS, ADMIN_NAV_GROUP] : NAV_GROUPS).map((group) => (
+        {(isAdmin ? ADMIN_NAV_GROUPS : NAV_GROUPS).map((group) => (
           <div key={group.titleKey} className="flex flex-col gap-0.5">
             <p className="eyebrow px-3 pt-4 pb-1">{t(group.titleKey)}</p>
             {group.items.map((item) => {
