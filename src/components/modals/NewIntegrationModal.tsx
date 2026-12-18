@@ -12,7 +12,9 @@ import {
   IntegrationSubView,
   type IntegrationView,
 } from "@/components/modals/IntegrationSections";
+import { EntityTypePicker } from "@/components/modals/EntityTypePicker";
 import { useCrmTarget } from "@/components/modals/useCrmTarget";
+import type { CrmEntity } from "@/lib/crm-entity";
 import { CONNECT_PLATFORMS } from "@/lib/mock-data";
 import {
   fetchFacebookForms,
@@ -48,6 +50,8 @@ export function NewIntegrationModal({
   const [formsError, setFormsError] = useState<string | null>(null);
   const [formId, setFormId] = useState("");
   const [target, setTarget] = useState("");
+  // Bitrix24 only: create a lead card or a deal. amoCRM has just one kind of card.
+  const [entity, setEntity] = useState<CrmEntity>("lead");
   const [stageId, setStageId] = useState("");
   const [sourceId, setSourceId] = useState("");
   const [extras, setExtras] = useState<ExtraFieldRow[]>([]);
@@ -62,7 +66,7 @@ export function NewIntegrationModal({
   const crmConnections = connections.filter((c) => c.platform === "bitrix24" || c.platform === "amocrm");
   const targetConnection = crmConnections.find((c) => c._id === target);
   const isBitrixTarget = targetConnection?.platform === "bitrix24";
-  const crm = useCrmTarget(target, isBitrixTarget);
+  const crm = useCrmTarget(target, isBitrixTarget, entity);
 
   const questions = useMemo(() => forms.find((f) => f.id === formId)?.questions ?? [], [forms, formId]);
   const mapping = useMemo(
@@ -101,7 +105,7 @@ export function NewIntegrationModal({
 
   // Creates a new field in the CRM and adds it to the list the questions pick from.
   async function handleCreateField(input: NewCrmFieldInput): Promise<CrmField> {
-    const field = await createCrmField(target, input);
+    const field = await createCrmField(target, input, isBitrixTarget ? entity : "lead");
     crm.addCrmField(field);
     return field;
   }
@@ -109,8 +113,19 @@ export function NewIntegrationModal({
   // The stage, source, hidden fields and mapping all belong to one CRM.
   function handleTargetChange(id: string) {
     setTarget(id);
+    setEntity("lead");
     setStageId("");
     setSourceId("");
+    setExtras([]);
+    setMappingOverrides({});
+  }
+
+  // A lead has statuses and PHONE, a deal has pipeline stages and a contact: what was picked for one does not
+  // carry over to the other.
+  function handleEntityChange(next: CrmEntity) {
+    if (next === entity) return;
+    setEntity(next);
+    setStageId("");
     setExtras([]);
     setMappingOverrides({});
   }
@@ -148,6 +163,7 @@ export function NewIntegrationModal({
         formName: selectedForm?.name ?? formId,
         targetConnectionId: targetConnection._id,
         stageId: stageId || undefined,
+        entityType: isBitrixTarget ? entity : undefined,
         sourceId: isBitrixTarget && sourceId ? sourceId : undefined,
         hiddenFields: extraInputs.length > 0 ? extraInputs : undefined,
         // Only sent when the CRM's fields loaded; otherwise name/phone/email go as before.
@@ -185,7 +201,7 @@ export function NewIntegrationModal({
               onChange={(event) => setName(event.target.value)}
               maxLength={120}
               placeholder={t("integrationsPage.formNamePlaceholder")}
-              className="mt-1.5 w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus:border-primary"
+              className="mt-1.5 w-full field rounded-[14px] px-3 py-2 text-sm outline-none focus:border-primary"
             />
           </div>
 
@@ -197,11 +213,11 @@ export function NewIntegrationModal({
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <Select value={facebookConnectionId} onChange={(value) => handleFacebookConnectionChange(value)}>
-                    <option value="" className="bg-surface">
+                    <option value="" className="bg-surface-solid">
                       {t("integrationsPage.fbPagePlaceholder")}
                     </option>
                     {facebookConnections.map((c) => (
-                      <option key={c._id} value={c._id} className="bg-surface">
+                      <option key={c._id} value={c._id} className="bg-surface-solid">
                         Facebook — {c.label}
                       </option>
                     ))}
@@ -213,11 +229,11 @@ export function NewIntegrationModal({
                     onChange={(value) => handleFormChange(value)}
                     disabled={!facebookConnectionId || isLoadingForms}
                   >
-                    <option value="" className="bg-surface">
+                    <option value="" className="bg-surface-solid">
                       {isLoadingForms ? t("common.loading") : t("integrationsPage.formPlaceholder")}
                     </option>
                     {forms.map((f) => (
-                      <option key={f.id} value={f.id} className="bg-surface">
+                      <option key={f.id} value={f.id} className="bg-surface-solid">
                         {f.name}
                       </option>
                     ))}
@@ -250,11 +266,11 @@ export function NewIntegrationModal({
               {t("integrationsPage.targetLabel")} <span className="text-danger">*</span>
             </label>
             <Select value={target} onChange={(value) => handleTargetChange(value)}>
-              <option value="" className="bg-surface">
+              <option value="" className="bg-surface-solid">
                 {t("integrationsPage.targetPlaceholder")}
               </option>
               {crmConnections.map((c) => (
-                <option key={c._id} value={c._id} className="bg-surface">
+                <option key={c._id} value={c._id} className="bg-surface-solid">
                   {platformName(c.platform)} — {c.label}
                 </option>
               ))}
@@ -269,6 +285,8 @@ export function NewIntegrationModal({
               </p>
             )}
           </div>
+
+          {isBitrixTarget && <EntityTypePicker value={entity} onChange={handleEntityChange} />}
 
           <IntegrationSectionButtons
             disabled={!target}
@@ -287,7 +305,7 @@ export function NewIntegrationModal({
             <button
               onClick={handleSave}
               disabled={isSaving || !canSave}
-              className="rounded-md bg-primary hover:bg-primary-hover disabled:opacity-50 text-white px-5 py-2 text-sm font-medium transition-colors"
+              className="pressable btn-glass rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-white px-5 py-2 text-sm font-medium transition-colors"
             >
               {isSaving ? t("integrationsPage.saving") : t("integrationsPage.save")}
             </button>
@@ -340,6 +358,7 @@ export function NewIntegrationModal({
           <HiddenFieldsEditor
             targetId={target}
             isBitrixTarget={isBitrixTarget}
+            entity={entity}
             crm={crm}
             stageId={stageId}
             onStageChange={setStageId}

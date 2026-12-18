@@ -8,6 +8,8 @@ import {
 import { Lead, type LeadDocument } from "@/models/Lead";
 import { pushLeadToCrm, type CrmLeadMeta, type LeadFields } from "@/lib/crm-push";
 import { FACEBOOK_GRAPH_VERSION } from "@/lib/facebook-oauth";
+import type { CrmEntity } from "@/lib/crm-entity";
+import { loadOptionLabels, translateChoiceAnswers, type OptionLabels } from "@/lib/facebook-form-options";
 
 export interface FacebookFieldDatum {
   name: string;
@@ -40,17 +42,26 @@ export function extractFields(fieldData: FacebookFieldDatum[]): LeadFields {
 
 const UTM_KEYS = ["source", "medium", "campaign", "content", "term"] as const;
 
+// Bitrix24 refuses a card title longer than 255 characters.
+const MAX_TITLE = 255;
+
 // What an integration decides about the lead it delivers, besides where it goes.
 export interface IntegrationDeliveryOptions {
+  // Bitrix24: create a deal (with a contact) instead of a lead card. Lead when absent.
+  entity?: CrmEntity;
   fieldMapping?: FieldMappingEntry[];
   // Bitrix24 lead source (SOURCE_ID); Facebook's own source when absent.
   sourceId?: string;
   hiddenFields?: HiddenFieldEntry[];
+  // The form's multiple-choice option labels, so "21-30" is sent instead of its key "uyga_". Looked up from Facebook
+  // when absent.
+  optionLabels?: OptionLabels;
 }
 
 // The delivery settings stored on an integration.
 export function integrationDeliveryOptions(integration: IntegrationDocument): IntegrationDeliveryOptions {
   return {
+    entity: integration.entityType,
     fieldMapping: integration.fieldMapping,
     sourceId: integration.sourceId,
     hiddenFields: integration.hiddenFields,
@@ -77,16 +88,32 @@ function crmLeadMeta(lead: LeadDocument, options: IntegrationDeliveryOptions): C
   if (lead.source === "api") {
     return { title: name ? `API lead — ${name}` : "API lead", sourceId: "OTHER" };
   }
+  // The card is named after the Facebook form (like web forms are), with the person's name after it.
+  const formLabel = lead.formName || "Facebook lead";
   return {
-    title: name ? `Facebook lead — ${name}` : "Facebook lead",
+    title: (name ? `${formLabel} — ${name}` : formLabel).slice(0, MAX_TITLE),
+    entity: options.entity,
     sourceId: options.sourceId || "FACEBOOK",
     sourceDescription: lead.formName ? `LeadSync Facebook forma: ${lead.formName}` : undefined,
     // UTM tags are always filled in, never asked for.
     utm: { source: "facebook", medium: "lead_ads", content: lead.formName },
     fieldMapping: options.fieldMapping,
-    answers: Array.isArray(lead.rawFieldData) ? (lead.rawFieldData as FacebookFieldDatum[]) : undefined,
+    answers: Array.isArray(lead.rawFieldData)
+      ? translateChoiceAnswers(lead.rawFieldData as FacebookFieldDatum[], options.optionLabels ?? {})
+      : undefined,
     hiddenFields: options.hiddenFields,
   };
+}
+
+// The option labels of the Facebook form a lead came from, for translating its choice answers. Empty for any other
+// source, and when the form or its Facebook connection cannot be found or reached: the answers then go as they are.
+async function facebookOptionLabels(lead: LeadDocument): Promise<OptionLabels> {
+  if (lead.source !== "facebook" || !lead.integration) return {};
+  const integration = await Integration.findById(lead.integration).select("facebookConnection formId");
+  if (!integration) return {};
+  const facebookConnection = await Connection.findById(integration.facebookConnection).select("+pageAccessToken");
+  if (!facebookConnection?.pageAccessToken) return {};
+  return loadOptionLabels(integration.formId, facebookConnection.pageAccessToken);
 }
 
 // Sends a stored lead to its CRM connection and records the outcome on the lead.
@@ -105,8 +132,10 @@ export async function deliverLeadToCrm(
   const connection = await Connection.findById(lead.targetConnection).select("+webhookUrl +jwtToken");
   try {
     if (!connection) throw new Error("CRM ulanishi topilmadi (o'chirilgan bo'lishi mumkin)");
-    const result = await pushLeadToCrm(connection, lead.fields, lead.stageId, crmLeadMeta(lead, options), options);
+    const optionLabels = options.optionLabels ?? (await facebookOptionLabels(lead));
+    const result = await pushLeadToCrm(connection, lead.fields, lead.stageId, crmLeadMeta(lead, { ...options, optionLabels }), options);
     lead.crmLeadId = result.id;
+    lead.crmEntity = result.entity;
     lead.crmDuplicate = result.duplicate || undefined;
     lead.status = "success";
     lead.errorMessage = undefined;

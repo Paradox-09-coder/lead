@@ -13,6 +13,9 @@ export interface UserDocument extends mongoose.Document {
   // Paid subscription: set by an admin once the client has paid (via Telegram).
   subscriptionEndsAt?: Date;
   subscriptionMonths?: number;
+  // When set, LeadSync leaves this account's Facebook Pages unsubscribed from the `leadgen` webhook: it does not
+  // subscribe them when they are connected or synced, and leads arrive through the background sync alone.
+  skipFacebookWebhook?: boolean;
   createdAt: Date;
   comparePassword(candidate: string): Promise<boolean>;
 }
@@ -60,6 +63,9 @@ const userSchema = new Schema<UserDocument>(
     },
     subscriptionEndsAt: { type: Date },
     subscriptionMonths: { type: Number },
+    skipFacebookWebhook: {
+      type: Boolean,
+    },
   },
   { timestamps: true },
 );
