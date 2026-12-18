@@ -115,7 +115,7 @@ export const en: Dict = {
 
   pricing: {
     title: "Pricing",
-    subtitle: "Pick a plan that fits your business size",
+    subtitle: "Pick a subscription term — leads are unlimited",
     monthly: "Monthly",
     yearly: "Yearly (-15%)",
     popular: "Most popular",

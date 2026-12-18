@@ -115,7 +115,7 @@ export const uz = {
 
   pricing: {
     title: "Narxlar",
-    subtitle: "Biznesingiz hajmiga mos tarifni tanlang",
+    subtitle: "Obuna muddatini tanlang — lidlar soni cheklanmagan",
     monthly: "Oylik",
     yearly: "Yillik (-15%)",
     popular: "Eng ommabop",
