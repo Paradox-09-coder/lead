@@ -5,6 +5,7 @@ import { LogoCarousel } from "@/components/landing/LogoCarousel";
 import { ServicesGrid } from "@/components/landing/ServicesGrid";
 import { PricingSection } from "@/components/landing/PricingSection";
 import { Footer } from "@/components/landing/Footer";
+import { ClientsSection } from "@/components/landing/ClientsSection";
 import { ContactPopup } from "@/components/landing/ContactPopup";
 import { SUBSCRIPTION_MONTHS } from "@/lib/subscription";
 import { DEFAULT_SUBSCRIPTION_PRICES, getSubscriptionPrices, planDiscount } from "@/lib/subscription-prices";
@@ -22,6 +23,7 @@ export default async function Home() {
         <LeadStory />
         <LogoCarousel />
         <ServicesGrid />
+        <ClientsSection />
         <PricingSection plans={plans} />
       </main>
       <Footer />

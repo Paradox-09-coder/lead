@@ -53,6 +53,18 @@ export const ru: Dict = {
     stat3Value: "3",
     stat3Label: "шага до готовой интеграции",
   },
+  clients: {
+    title: "Клиенты",
+    subtitle: "150+ компаний работают с нами — в разных сферах и масштабах",
+    catEducation: "Образование",
+    catSales: "Торговля",
+    catLogistics: "Логистика",
+    catService: "Сервис",
+    catTour: "Тур фирма",
+    catOther: "Другие",
+    showMore: "Показать ещё",
+    showLess: "Показать меньше",
+  },
   contactPopup: {
     title: "Мы всегда на связи в Telegram!",
     scan: "Отсканируйте QR телефоном",

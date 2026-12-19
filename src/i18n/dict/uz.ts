@@ -53,6 +53,18 @@ export const uz = {
     stat3Value: "3",
     stat3Label: "bosqichda integratsiya tayyor",
   },
+  clients: {
+    title: "Mijozlarimiz",
+    subtitle: "150+ kompaniya biz bilan ishlaydi — turli sohalarda, turli hajmlarda",
+    catEducation: "Ta'lim",
+    catSales: "Savdo",
+    catLogistics: "Logistika",
+    catService: "Xizmat ko'rsatish",
+    catTour: "Tur firma",
+    catOther: "Boshqalar",
+    showMore: "Ko'proq ko'rish",
+    showLess: "Kamroq ko'rish",
+  },
   contactPopup: {
     title: "Biz bilan muloqot uchun Telegramda doimo aloqadamiz!",
     scan: "Telefon bilan QR ni skanerlang",
