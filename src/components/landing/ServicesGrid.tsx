@@ -1,8 +1,8 @@
-import { BarChart3, Code, EyeOff, FileText, Link2, ListChecks, Send, Target, Users, type LucideIcon } from "lucide-react";
+import { BarChart3, EyeOff, FileText, Link2, ListChecks, Target, Users, type LucideIcon } from "lucide-react";
 import { Reveal } from "@/components/landing/Reveal";
 import { getT } from "@/i18n/server";
 
-type ServiceIcon = "leads" | "crm" | "fields" | "hidden" | "forms" | "reports" | "conversions" | "telegram" | "api";
+type ServiceIcon = "leads" | "crm" | "fields" | "hidden" | "forms" | "reports" | "conversions";
 
 const ICONS: Record<ServiceIcon, LucideIcon> = {
   leads: Users,
@@ -12,8 +12,6 @@ const ICONS: Record<ServiceIcon, LucideIcon> = {
   forms: FileText,
   reports: BarChart3,
   conversions: Target,
-  telegram: Send,
-  api: Code,
 };
 
 const SERVICE_KEYS = Object.keys(ICONS) as ServiceIcon[];

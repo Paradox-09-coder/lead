@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ThemeToggle } from "@/components/dashboard/ThemeToggle";
 import { useT } from "@/i18n/client";
 
 export function Navbar() {
@@ -34,6 +35,7 @@ export function Navbar() {
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
+          <ThemeToggle />
           <LanguageSwitcher />
           <Link
             href="/login"
@@ -72,7 +74,8 @@ export function Navbar() {
               </a>
             ))}
             <div className="pt-3 border-t border-border mt-2 flex items-center justify-between">
-              <LanguageSwitcher />
+              <ThemeToggle />
+          <LanguageSwitcher />
               <div className="flex items-center gap-2">
                 <Link href="/login" className="text-sm px-3 py-2 rounded-md text-muted hover:text-foreground">
                   {t("nav.login")}

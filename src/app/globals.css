@@ -110,6 +110,44 @@ body {
   animation: marquee 28s linear infinite;
 }
 
+@keyframes popup-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+
+/* Light look for the public pages (landing, login, register, legal), chosen with the theme button in the navbar.
+ * The dashboard has its own light palette further down, so it is left out here. */
+html[data-theme="light"]:not(:has(.studio-shell)) {
+  --background: #f6f7fb;
+  --surface: #ffffff;
+  --surface-hover: #eef0f6;
+  --border: rgba(15, 23, 42, 0.1);
+  --foreground: #0f172a;
+  --muted: #5b6478;
+  --surface-2: rgb(15 23 42 / 0.05);
+  --border-strong: rgb(15 23 42 / 0.16);
+  --primary-strong: #4f46e5;
+  --primary-soft: rgb(99 102 241 / 0.12);
+  --mint: #dcfce7;
+  --mint-ink: #15803d;
+  --warm-soft: rgb(245 158 11 / 0.14);
+  --danger-soft: rgb(239 68 68 / 0.12);
+  --glass-rgb: 255 255 255;
+  --glass-line: rgb(15 23 42 / 0.08);
+  --glass-rim: rgb(255 255 255 / 0.8);
+  --glass-sheen: rgb(255 255 255 / 0.5);
+  --shadow-pop: 0 24px 56px -16px rgb(15 23 42 / 0.22);
+  color-scheme: light;
+}
+
 /* =====================================================================================================
  * Data365 Studio look — tokens (dashboard only)
  *

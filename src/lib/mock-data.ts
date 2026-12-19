@@ -117,7 +117,6 @@ export const CAROUSEL_LOGOS = [
   { name: "amoCRM", brand: "amocrm" },
   { name: "Facebook Conversion API", brand: "meta" },
   { name: "Telegram Mini App", brand: "telegram" },
-  { name: "REST API", brand: "api" },
 ] as const;
 
 export interface StatTile {
