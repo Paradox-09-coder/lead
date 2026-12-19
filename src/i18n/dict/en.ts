@@ -6,7 +6,7 @@ export const en: Dict = {
     titlePart1: "Every lead reaches your CRM",
     titleAccent: "on its own",
     titlePart2: "",
-    subtitle: "No more Excel exports or copying by hand. A lead from your Facebook ad lands in your CRM in seconds.",
+    subtitle: "No more Excel exports or copying by hand. Scroll down and follow one lead along its whole route.",
     cta: "Start free",
     scrollHint: "Scroll down",
     howSubtitle: "From the ad to your manager: one lead's route in six steps.",

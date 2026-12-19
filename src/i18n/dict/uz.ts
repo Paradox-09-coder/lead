@@ -6,7 +6,7 @@ export const uz = {
     titlePart1: "Har bir lid CRMga",
     titleAccent: "o'zi",
     titlePart2: "yetib boradi",
-    subtitle: "Excel yuklab, qo'lda ko'chirib o'tirish tugadi. Facebook reklamadan kelgan lid bir zumda CRMga tushadi.",
+    subtitle: "Excel yuklab, qo'lda ko'chirib o'tirish tugadi. Pastga suring va bitta lidning butun yo'lini ko'ring.",
     cta: "Bepul boshlash",
     scrollHint: "Pastga suring",
     howSubtitle: "Reklamadan menejergacha: bitta lidning yo'li olti qadamda.",
