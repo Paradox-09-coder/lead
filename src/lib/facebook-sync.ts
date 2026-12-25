@@ -4,6 +4,7 @@ import { Lead } from "@/models/Lead";
 import { User } from "@/models/User";
 import { canDeliverLeads } from "@/lib/subscription";
 import { FACEBOOK_GRAPH_VERSION } from "@/lib/facebook-oauth";
+import { AD_INFO_FIELDS, parseAdInfo } from "@/lib/facebook-ad-info";
 import {
   deliverLeadToCrm,
   extractFields,
@@ -21,6 +22,10 @@ interface GraphLead {
   id: string;
   created_time: string;
   field_data?: FacebookFieldDatum[];
+  ad_name?: string;
+  adset_name?: string;
+  campaign_name?: string;
+  platform?: string;
 }
 
 interface GraphPage<T> {
@@ -72,9 +77,22 @@ export async function subscribePageToLeadgen(pageId: string, pageAccessToken: st
   if (!body.success) throw new Error("Sahifani leadgen webhook'iga obuna qilib bo'lmadi");
 }
 
+const LEAD_FIELDS = "id,created_time,field_data";
+
+// The form's leads together with their ad details. If Facebook refuses the extra fields (a Page token without the ads
+// permission) the list is read again without them: the leads themselves matter more, and each one asks for its ad
+// details when it is delivered.
 async function fetchFormLeads(formId: string, since: Date, pageAccessToken: string): Promise<GraphLead[]> {
+  try {
+    return await fetchFormLeadsWith(`${LEAD_FIELDS},${AD_INFO_FIELDS}`, formId, since, pageAccessToken);
+  } catch {
+    return fetchFormLeadsWith(LEAD_FIELDS, formId, since, pageAccessToken);
+  }
+}
+
+async function fetchFormLeadsWith(fields: string, formId: string, since: Date, pageAccessToken: string): Promise<GraphLead[]> {
   const first = new URL(`https://graph.facebook.com/${FACEBOOK_GRAPH_VERSION}/${formId}/leads`);
-  first.searchParams.set("fields", "id,created_time,field_data");
+  first.searchParams.set("fields", fields);
   first.searchParams.set("limit", "100");
   first.searchParams.set(
     "filtering",
@@ -128,6 +146,7 @@ async function importFormLeads(
       formName: integration.formName,
       rawFieldData: fieldData,
       fields: extractFields(fieldData),
+      adInfo: parseAdInfo(graphLead),
       createdAt: new Date(graphLead.created_time),
     });
     // Store first: the unique leadgenId makes this the claim on the lead, so a

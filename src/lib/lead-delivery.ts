@@ -13,6 +13,7 @@ import { pushLeadToCrm, type CrmLeadMeta, type LeadFields } from "@/lib/crm-push
 import { FACEBOOK_GRAPH_VERSION } from "@/lib/facebook-oauth";
 import type { CrmEntity } from "@/lib/crm-entity";
 import { loadOptionLabels, translateChoiceAnswers, type OptionLabels } from "@/lib/facebook-form-options";
+import { buildFacebookUtm, fetchLeadAdInfo } from "@/lib/facebook-ad-info";
 
 export interface FacebookFieldDatum {
   name: string;
@@ -98,8 +99,12 @@ function crmLeadMeta(lead: LeadDocument, options: IntegrationDeliveryOptions): C
     entity: options.entity,
     sourceId: options.sourceId || "FACEBOOK",
     sourceDescription: lead.formName ? `LeadSync Facebook forma: ${lead.formName}` : undefined,
-    // UTM tags are always filled in, never asked for.
-    utm: { source: "facebook", medium: "lead_ads", content: lead.formName },
+    // UTM tags are always filled in, never asked for: campaign / ad set / ad from Facebook, source / medium from the form.
+    utm: buildFacebookUtm(
+      lead.adInfo,
+      Array.isArray(lead.rawFieldData) ? (lead.rawFieldData as FacebookFieldDatum[]) : undefined,
+      lead.formName,
+    ),
     fieldMapping: options.fieldMapping,
     answers: Array.isArray(lead.rawFieldData)
       ? translateChoiceAnswers(lead.rawFieldData as FacebookFieldDatum[], options.optionLabels ?? {})
@@ -108,15 +113,30 @@ function crmLeadMeta(lead: LeadDocument, options: IntegrationDeliveryOptions): C
   };
 }
 
+// The form and Page token a Facebook lead is read with; null for any other source or when they cannot be found.
+async function facebookLeadContext(lead: LeadDocument): Promise<{ formId: string; token: string } | null> {
+  if (lead.source !== "facebook" || !lead.integration) return null;
+  const integration = await Integration.findById(lead.integration).select("facebookConnection formId");
+  if (!integration) return null;
+  const facebookConnection = await Connection.findById(integration.facebookConnection).select("+pageAccessToken");
+  return facebookConnection?.pageAccessToken ? { formId: integration.formId, token: facebookConnection.pageAccessToken } : null;
+}
+
 // The option labels of the Facebook form a lead came from, for translating its choice answers. Empty for any other
 // source, and when the form or its Facebook connection cannot be found or reached: the answers then go as they are.
 async function facebookOptionLabels(lead: LeadDocument): Promise<OptionLabels> {
-  if (lead.source !== "facebook" || !lead.integration) return {};
-  const integration = await Integration.findById(lead.integration).select("facebookConnection formId");
-  if (!integration) return {};
-  const facebookConnection = await Connection.findById(integration.facebookConnection).select("+pageAccessToken");
-  if (!facebookConnection?.pageAccessToken) return {};
-  return loadOptionLabels(integration.formId, facebookConnection.pageAccessToken);
+  const context = await facebookLeadContext(lead);
+  return context ? loadOptionLabels(context.formId, context.token) : {};
+}
+
+// A Facebook lead's campaign / ad set / ad go into its UTM tags. They are stored with the lead when the sync imports it;
+// any other lead (webhook, an earlier retry, one stored before this existed) asks Facebook now. Never fails the delivery.
+async function ensureAdInfo(lead: LeadDocument): Promise<void> {
+  if (lead.source !== "facebook" || !lead.leadgenId || lead.adInfo?.campaign || lead.adInfo?.ad) return;
+  const context = await facebookLeadContext(lead);
+  if (!context) return;
+  const info = await fetchLeadAdInfo(lead.leadgenId, context.token);
+  if (info) lead.adInfo = info;
 }
 
 // Sends a stored lead to its CRM connection and records the outcome on the lead.
@@ -146,6 +166,7 @@ export async function deliverLeadToCrm(
   try {
     if (!connection) throw new Error("CRM ulanishi topilmadi (o'chirilgan bo'lishi mumkin)");
     const optionLabels = options.optionLabels ?? (await facebookOptionLabels(lead));
+    await ensureAdInfo(lead);
     const result = await pushLeadToCrm(connection, lead.fields, lead.stageId, crmLeadMeta(lead, { ...options, optionLabels }), options);
     lead.crmLeadId = result.id;
     lead.crmEntity = result.entity;

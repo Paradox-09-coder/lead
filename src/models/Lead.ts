@@ -13,6 +13,14 @@ export interface LeadUtm {
   term?: string;
 }
 
+// The ad a Facebook lead came from, as Facebook reports it (campaign, ad set, ad name, platform "ig" / "fb" …).
+export interface LeadAdInfo {
+  campaign?: string;
+  adset?: string;
+  ad?: string;
+  platform?: string;
+}
+
 // One record per lead that reached LeadSync — from a Facebook lead form, a
 // LeadSync web form, or an external app through the public API. `saved` means
 // the lead was stored but there was no CRM connection to deliver it to.
@@ -24,6 +32,8 @@ export interface LeadDocument extends mongoose.Document {
   webForm?: mongoose.Types.ObjectId;
   webFormName?: string;
   utm?: LeadUtm;
+  // Facebook leads: the ad it came from; looked up when the lead is delivered if it was not stored with the lead.
+  adInfo?: LeadAdInfo;
   targetConnection?: mongoose.Types.ObjectId;
   stageId?: string;
   pageId?: string;
@@ -61,6 +71,12 @@ const leadSchema = new Schema<LeadDocument>(
       campaign: { type: String },
       content: { type: String },
       term: { type: String },
+    },
+    adInfo: {
+      campaign: { type: String },
+      adset: { type: String },
+      ad: { type: String },
+      platform: { type: String },
     },
     targetConnection: { type: Schema.Types.ObjectId, ref: "Connection" },
     stageId: { type: String },
